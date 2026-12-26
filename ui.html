@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(#182e4b,#4a7890 58%,#d1ad79) fixed;color:#f3edda;font-family:Tahoma,Verdana,Arial,sans-serif}
+header{background:linear-gradient(#304c6b,#172a45);border-bottom:3px solid #0b1728;box-shadow:0 3px #ffffff20;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:900;letter-spacing:1px;text-shadow:2px 2px #101827}
+.stats{display:flex;gap:8px}.stat{min-width:78px;text-align:center;padding:5px 9px;background:linear-gradient(#213752,#101d30);border:1px solid #67829a;border-radius:4px;font-size:11px;color:#a8c7d7}.stat b{display:block;font-size:17px;color:#fff}
+main{margin:18px 14px;background:linear-gradient(145deg,#304c6b,#182940 70%);border:3px solid #8298a7;box-shadow:0 0 0 4px #101b2b,0 12px 35px #0009,inset 0 2px #ffffff35;border-radius:7px;padding:20px;text-align:center}
+h1{margin:0;color:#fff;font-size:30px;letter-spacing:2px;text-shadow:3px 3px #10233b,-1px -1px #7de4ef}
+p{font-size:13px;color:#d7e0e4}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{border-radius:4px;padding:12px;color:#fff;font:900 14px Tahoma,sans-serif;background:linear-gradient(#69b6d7,#2675a9 55%,#18517d);box-shadow:0 4px #0c2e4b,inset 0 2px #ffffff70;border:1px solid #a3e7f0;text-shadow:1px 2px #12344c;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 1px #0c2e4b}button:disabled{opacity:.5}
+#watch{width:100%;margin-top:14px;background:linear-gradient(#e6a75d,#a85c2b);border-color:#ffd19a}
+ul{list-style:none;margin:18px 0 0;padding:8px;height:180px;overflow:auto;text-align:left;font-size:11px;background:#101d30;border:1px solid #67829a;border-radius:4px;overflow-wrap:anywhere}li{padding:3px 0}
+</style>
+<header><span>V-GUARD</span><div class="stats"><div class="stat">Scanned<b id="scanned">0</b></div><div class="stat">Alerts<b id="threats">0</b></div></div></header>
+<main><h1 id="title">Checking</h1><p id="msg">Reading Microsoft Defender status</p>
+<div class="grid"><button data-a="quick">Quick scan</button><button data-a="full">Full scan</button><button data-a="update">Update definitions</button><button data-a="history">Threat history</button></div>
+<button id="watch" data-a="toggle">Folder watch</button><ul id="log"></ul></main>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>pywebview.api[b.dataset.a]());
+async function tick(){
+  const s=await pywebview.api.state();
+  $('scanned').textContent=s.scanned;$('threats').textContent=s.threats;
+  $('title').textContent={On:'Protected',Off:'At risk'}[s.realtime]||'Status unknown';
+  $('msg').textContent=s.busy?s.busy+' running…':'Defender real-time protection: '+s.realtime;
+  $('watch').textContent='Downloads and Desktop watch: '+(s.watch?'on':'off');
+  document.querySelectorAll('[data-a=quick],[data-a=full],[data-a=update]').forEach(b=>b.disabled=!!s.busy);
+  $('log').replaceChildren(...s.log.map(t=>Object.assign(document.createElement('li'),{textContent:t})));
+  setTimeout(tick,1000);
+}
+addEventListener('pywebviewready',tick);
+</script>
