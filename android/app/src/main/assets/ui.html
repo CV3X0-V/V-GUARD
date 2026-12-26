@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(#182e4b,#4a7890 58%,#d1ad79) fixed;color:#f3edda;font-family:Tahoma,Verdana,sans-serif}
+header{background:linear-gradient(#304c6b,#172a45);border-bottom:3px solid #0b1728;padding:16px;font-weight:900;letter-spacing:1px;text-shadow:2px 2px #101827}
+main{margin:18px 14px;background:linear-gradient(145deg,#304c6b,#182940 70%);border:3px solid #8298a7;box-shadow:0 0 0 4px #101b2b,0 12px 35px #0009;border-radius:7px;padding:20px;text-align:center}
+h1{margin:0;color:#fff;font-size:28px;text-shadow:3px 3px #10233b,-1px -1px #7de4ef}p{font-size:14px;color:#d7e0e4}
+button{width:100%;margin-top:12px;border-radius:4px;padding:14px;color:#fff;font:900 16px Tahoma,sans-serif;background:linear-gradient(#69b6d7,#2675a9 55%,#18517d);box-shadow:0 4px #0c2e4b,inset 0 2px #ffffff70;border:1px solid #a3e7f0}
+#watch{background:linear-gradient(#e6a75d,#a85c2b);border-color:#ffd19a}
+#list button{text-align:left;font-size:14px;background:#101d30;border-color:#67829a;box-shadow:none;overflow-wrap:anywhere}small{display:block;font-weight:400;margin-top:4px;color:#a8c7d7}
+</style>
+<header>V-GUARD</header>
+<main><h1 id="title">Ready to check</h1><p id="msg">Scan your apps for risky permission patterns. This is not a full antivirus.</p>
+<button id="scan">Scan apps</button><button id="watch"></button><div id="list"></div></main>
+<script>
+const $=id=>document.getElementById(id);
+const label=on=>$('watch').textContent='New install alerts: '+(on?'on':'off');
+label(app.isWatching());
+$('watch').onclick=()=>label(app.toggle());
+$('scan').onclick=()=>{
+  $('title').textContent='Scanning';
+  setTimeout(()=>{
+    const r=JSON.parse(app.scan());
+    $('title').textContent=r.found.length?r.found.length+' to review':'Nothing flagged';
+    $('msg').textContent=r.count+' apps checked. A flag is not proof of malware. Tap an app to see its settings.';
+    $('list').replaceChildren(...r.found.map(a=>{
+      const b=document.createElement('button'),s=document.createElement('small');
+      b.textContent=a.name;s.textContent=a.why;b.append(s);b.onclick=()=>app.open(a.id);
+      return b;
+    }));
+  },50);
+};
+</script>
